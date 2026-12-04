@@ -1,0 +1,192 @@
+:root {
+  --stage-w: 1280px;
+  --stage-h: 720px;
+  --bg: #111;
+  --slide-bg: #fff;
+  --fg: #222;
+  --ui-opacity: 0.6;
+  --t-ms: 500; /* 切り替え演出の長さ (ms) */
+  --t-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  height: 100dvh; /* モバイルのアドレスバーを除いた実高さ */
+  margin: 0;
+  overflow: hidden;
+  touch-action: none; /* スワイプを JS で扱う (ブラウザのスクロール/戻るジェスチャを抑止) */
+  -webkit-text-size-adjust: 100%; /* モバイルブラウザの文字サイズ自動補正を無効化 (固定キャンバスなので不要) */
+  text-size-adjust: 100%;
+  background: var(--bg);
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* --- ステージ: 固定サイズで作って、JS が --scale をセットして画面にフィットさせる --- */
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  background: var(--slide-bg);
+  color: var(--fg);
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-start; /* 見出しをスライド上端に固定 (中央寄せだと内容量でスライドごとに見出し位置が動く) */
+  padding: 96px 120px 80px;
+}
+.slide.active,
+.slide.leaving { display: flex; } /* leaving = 切り替え中に残る旧スライド */
+
+.slide h1 { font-size: 80px; margin: 0 0 24px; }
+.slide h2 { font-size: 56px; margin: 0 0 32px; }
+.slide p,
+.slide li { font-size: 32px; line-height: 1.6; }
+
+/* --- スライド切り替え演出 ---
+   JS が #stage に data-anim="<name>" と --d (進む: 1 / 戻る: -1) を付け、
+   旧スライドに .leaving、新スライドに .entering を付ける。--d で戻るときの向きが逆になる。
+   (cut は演出なし、morph は View Transitions API を使うので、ここには無い) */
+#stage[data-anim] .slide.entering,
+#stage[data-anim] .slide.leaving {
+  animation-duration: calc(var(--t-ms) * 1ms);
+  animation-timing-function: var(--t-ease);
+  animation-fill-mode: both;
+}
+.slide.entering { z-index: 2; }
+.slide.leaving { z-index: 1; }
+
+/* fade: クロスフェード */
+#stage[data-anim="fade"] .entering { animation-name: fade-in; }
+#stage[data-anim="fade"] .leaving { animation-name: fade-out; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* push: 押し出し */
+#stage[data-anim="push"] .entering { animation-name: push-in; }
+#stage[data-anim="push"] .leaving { animation-name: push-out; }
+@keyframes push-in { from { transform: translateX(calc(var(--d) * 100%)); } }
+@keyframes push-out { to { transform: translateX(calc(var(--d) * -100%)); } }
+
+/* zoom: 旧スライドが拡大しながら消え、新スライドが縮小状態から等倍へ (戻るときは逆) */
+#stage[data-anim="zoom"] .entering { animation-name: zoom-in; }
+#stage[data-anim="zoom"] .leaving { animation-name: zoom-out; }
+@keyframes zoom-in { from { opacity: 0; transform: scale(calc(1 - 0.3 * var(--d))); } }
+@keyframes zoom-out { to { opacity: 0; transform: scale(calc(1 + 0.5 * var(--d))); } }
+
+/* cube / flip: 3D。奥行きは #stage の perspective */
+#stage[data-anim="cube"],
+#stage[data-anim="flip"] { perspective: 2400px; }
+
+/* cube: 立方体の回転 (回転軸をスライドの奥 幅/2 に置く) */
+#stage[data-anim="cube"] .slide { transform-origin: 50% 50% calc(var(--stage-w) / -2); }
+#stage[data-anim="cube"] .entering { animation-name: cube-in; }
+#stage[data-anim="cube"] .leaving { animation-name: cube-out; }
+@keyframes cube-in { from { transform: rotateY(calc(var(--d) * 90deg)); } }
+@keyframes cube-out { to { transform: rotateY(calc(var(--d) * -90deg)); } }
+
+/* flip: カードを裏返す (裏面は非表示) */
+#stage[data-anim="flip"] .slide { backface-visibility: hidden; }
+#stage[data-anim="flip"] .entering { animation-name: flip-in; }
+#stage[data-anim="flip"] .leaving { animation-name: flip-out; }
+@keyframes flip-in { from { transform: rotateY(calc(var(--d) * -180deg)); } }
+@keyframes flip-out { to { transform: rotateY(calc(var(--d) * 180deg)); } }
+
+/* morph: View Transitions API。data-morph が同じ要素どうしが位置・大きさを滑らかに繋がる */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: calc(var(--t-ms) * 1ms);
+  animation-timing-function: var(--t-ease);
+}
+/* 縦横比が違う要素どうしでも、見た目が枠いっぱいに伸縮して繋がるようにする (既定は縦横比を保つので、はみ出す) */
+::view-transition-old(*),
+::view-transition-new(*) { height: 100%; }
+
+/* --- アニメーション(フラグメント) --- */
+.fragment {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.fragment.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- UI (ページ番号 / フルスクリーンボタン) ---
+   白 + difference で、明るい背景では黒、暗い背景(黒帯)では白に自動で反転し、どちらでも読める */
+#page,
+#fullscreen {
+  color: #fff;
+  mix-blend-mode: difference;
+  opacity: var(--ui-opacity);
+}
+
+#page {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+#fullscreen {
+  position: fixed;
+  right: 12px;
+  bottom: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+#fullscreen:hover,
+#fullscreen:focus-visible { opacity: 1; }
+
+#fullscreen svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#fullscreen .icon-exit { display: none; }
+#fullscreen.is-full .icon-enter { display: none; }
+#fullscreen.is-full .icon-exit { display: block; }
+
+/* 指で操作する端末ではフルスクリーンボタンを出さない */
+@media (hover: none) and (pointer: coarse) {
+  #fullscreen { display: none; }
+}
+
+/* --- サンプルデッキ用 (不要なら削除) --- */
+.slide code {
+  padding: 2px 12px;
+  border-radius: 6px;
+  background: #eef0f3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+.box { width: 120px; height: 120px; border-radius: 50%; background: #4f8cff; }
+.box.big { width: 560px; height: 260px; margin-left: auto; border-radius: 24px; background: #ff7a59; }

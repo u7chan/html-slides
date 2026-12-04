@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slides</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 1280x720 のステージを画面サイズに合わせて拡縮する。#viewport は、はみ出しを切ってモバイルの表示領域が広がるのを防ぐ -->
+  <div id="viewport">
+  <main id="stage">
+    <!--
+      スライド: <section class="slide"> を並べる。 .fragment を付けた要素は押下ごとに順に表示される。
+
+      切り替え演出: data-transition で指定する (未指定は fade)。
+        - <main id="stage" data-transition="push"> : デッキ全体の既定
+        - <section class="slide" data-transition="cube"> : そのスライドに「入る」ときの演出 (既定より優先)
+        - 戻るときは、離れるスライドの演出を逆向きに再生する
+        値: fade / push / cut / morph / zoom / cube / flip
+        morph は、前後のスライドで data-morph="名前" が同じ要素どうしを滑らかに繋ぐ (.fragment との併用は不可)
+    -->
+    <section class="slide">
+      <h1>Slide Title</h1>
+      <p>Press Space / Enter / → / ↓ to start</p>
+    </section>
+
+    <section class="slide">
+      <h2>Animation</h2>
+      <ul>
+        <li class="fragment">First point</li>
+        <li class="fragment">Second point</li>
+        <li class="fragment">Third point</li>
+      </ul>
+    </section>
+
+    <!-- ここから切り替え演出のサンプル -->
+    <section class="slide" data-transition="fade">
+      <h2>Fade</h2>
+      <p>クロスフェード。未指定ならこれ</p>
+      <p><code>data-transition="fade"</code></p>
+    </section>
+
+    <section class="slide" data-transition="push">
+      <h2>Push</h2>
+      <p>画面外から押し出す</p>
+      <p><code>data-transition="push"</code></p>
+    </section>
+
+    <section class="slide" data-transition="zoom">
+      <h2>Zoom</h2>
+      <p>拡大・縮小しながら切り替わる</p>
+      <p><code>data-transition="zoom"</code></p>
+    </section>
+
+    <section class="slide" data-transition="cube">
+      <h2>Cube</h2>
+      <p>立方体を回すように切り替わる</p>
+      <p><code>data-transition="cube"</code></p>
+    </section>
+
+    <section class="slide" data-transition="flip">
+      <h2>Flip</h2>
+      <p>カードを裏返す</p>
+      <p><code>data-transition="flip"</code></p>
+    </section>
+
+    <section class="slide">
+      <h2>Morph (1/2)</h2>
+      <p>次のスライドへ、図形が滑らかに繋がる</p>
+      <div class="box" data-morph="box"></div>
+    </section>
+
+    <section class="slide" data-transition="morph">
+      <h2>Morph (2/2)</h2>
+      <p><code>data-transition="morph"</code> + <code>data-morph="box"</code></p>
+      <div class="box big" data-morph="box"></div>
+    </section>
+
+    <section class="slide" data-transition="cut">
+      <h2>Cut</h2>
+      <p>演出なしで瞬時に切り替わる</p>
+      <p><code>data-transition="cut"</code></p>
+    </section>
+
+    <section class="slide">
+      <h2>The End</h2>
+    </section>
+  </main>
+  </div>
+
+  <!-- UI: ページ番号 (cur / max) とフルスクリーンボタン -->
+  <div id="page" aria-live="polite"></div>
+  <button id="fullscreen" type="button" aria-label="Toggle fullscreen">
+    <svg class="icon-enter" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+    </svg>
+    <svg class="icon-exit" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
+    </svg>
+  </button>
+
+  <script src="main.js"></script>
+</body>
+</html>
