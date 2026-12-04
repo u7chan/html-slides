@@ -7,6 +7,23 @@
   --ui-opacity: 0.6;
   --t-ms: 500; /* 切り替え演出の長さ (ms) */
   --t-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* --- テーマ変数 ---
+     テーマ (themes/*.css) は `:root[data-theme="名前"]` でここを上書きする。
+     ここの値が「テーマなし」の見た目。 */
+  --font-body: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-heading: var(--font-body);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --heading-fg: var(--fg);
+  --heading-weight: bold;
+  --h1-size: 80px;
+  --h2-size: 56px;
+  --text-size: 32px;
+  --text-lh: 1.6;
+  --slide-padding: 96px 120px 80px;
+  --accent: #4f8cff;
+  --accent-2: #ff7a59;
+  --code-bg: #eef0f3;
 }
 
 * { box-sizing: border-box; }
@@ -20,7 +37,7 @@ html, body {
   -webkit-text-size-adjust: 100%; /* モバイルブラウザの文字サイズ自動補正を無効化 (固定キャンバスなので不要) */
   text-size-adjust: 100%;
   background: var(--bg);
-  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-family: var(--font-body);
 }
 
 #viewport {
@@ -48,15 +65,21 @@ html, body {
   display: none;
   flex-direction: column;
   justify-content: flex-start; /* 見出しをスライド上端に固定 (中央寄せだと内容量でスライドごとに見出し位置が動く) */
-  padding: 96px 120px 80px;
+  padding: var(--slide-padding);
 }
 .slide.active,
 .slide.leaving { display: flex; } /* leaving = 切り替え中に残る旧スライド */
 
-.slide h1 { font-size: 80px; margin: 0 0 24px; }
-.slide h2 { font-size: 56px; margin: 0 0 32px; }
+.slide h1,
+.slide h2 {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  color: var(--heading-fg);
+}
+.slide h1 { font-size: var(--h1-size); margin: 0 0 24px; }
+.slide h2 { font-size: var(--h2-size); margin: 0 0 32px; }
 .slide p,
-.slide li { font-size: 32px; line-height: 1.6; }
+.slide li { font-size: var(--text-size); line-height: var(--text-lh); }
 
 /* --- スライド切り替え演出 ---
    JS が #stage に data-anim="<name>" と --d (進む: 1 / 戻る: -1) を付け、
@@ -184,9 +207,9 @@ html, body {
 .slide code {
   padding: 2px 12px;
   border-radius: 6px;
-  background: #eef0f3;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--code-bg);
+  font-family: var(--font-mono);
   font-size: 0.9em;
 }
-.box { width: 120px; height: 120px; border-radius: 50%; background: #4f8cff; }
-.box.big { width: 560px; height: 260px; margin-left: auto; border-radius: 24px; background: #ff7a59; }
+.box { width: 120px; height: 120px; border-radius: 50%; background: var(--accent); }
+.box.big { width: 560px; height: 260px; margin-left: auto; border-radius: 24px; background: var(--accent-2); }

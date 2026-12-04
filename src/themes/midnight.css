@@ -1,0 +1,40 @@
+/* テーマ: midnight (ダーク + 明朝見出し)
+
+   テーマの作り方:
+     1. このファイルをコピーして themes/<名前>.css にする
+     2. セレクタを `:root[data-theme="<名前>"]` にして、変えたい変数だけ上書きする
+        (使える変数は style.css の :root を参照。書かなかったものは既定のまま)
+     3. index.html で、style.css の後ろにそのファイルを link で読み込み、
+        <html> の data-theme を <名前> にする (data-theme を外せば「テーマなし」)
+
+   Web フォントを同梱するには、フォントファイルを置いて @font-face を書く。
+   build.py が url() の相対パス (このファイルからの相対) を data: URI にして埋め込むので、
+   ビルド後も単一ファイルのまま持ち運べる。 (woff2 推奨。日本語フォントは大きいのでサブセット化を)
+
+   @font-face {
+     font-family: "My Font";
+     src: url("fonts/MyFont.woff2") format("woff2");
+     font-weight: 400 700;
+     font-display: swap;
+   }
+   → --font-heading: "My Font", serif; のように使う
+*/
+
+:root[data-theme="midnight"] {
+  /* 色 */
+  --bg: #05070d;          /* 画面の余白 (レターボックス) */
+  --slide-bg: #0f172a;
+  --fg: #e2e8f0;
+  --heading-fg: #f8fafc;
+  --accent: #38bdf8;
+  --accent-2: #f472b6;
+  --code-bg: #1e293b;
+
+  /* フォント */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-heading: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Georgia", serif;
+
+  /* 見出しの太さ・大きさ */
+  --heading-weight: 700;
+  --h1-size: 88px;
+}
