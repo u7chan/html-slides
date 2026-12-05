@@ -30,6 +30,14 @@
   --accent-2: #f472b6;
   --code-bg: #1e293b;
 
+  /* コードのシンタックスハイライト */
+  --tok-keyword: var(--accent-2);
+  --tok-string: #a7f3d0;
+  --tok-number: #fbbf24;
+  --tok-func: var(--accent);
+  --tok-type: #c4b5fd;
+  --tok-comment: #94a3b8;
+
   /* フォント */
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
   --font-heading: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Georgia", serif;
