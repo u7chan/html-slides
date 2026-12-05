@@ -24,6 +24,13 @@
   --accent: #4f8cff;
   --accent-2: #ff7a59;
   --code-bg: #eef0f3;
+  /* シンタックスハイライト (highlight.js)。--code-bg の上で読める色 */
+  --tok-keyword: #cf222e;
+  --tok-string: #0a3069;
+  --tok-number: #0550ae;
+  --tok-func: #8250df;
+  --tok-type: #953800;
+  --tok-comment: #57606a;
 }
 
 * { box-sizing: border-box; }
@@ -80,6 +87,248 @@ html, body {
 .slide h2 { font-size: var(--h2-size); margin: 0 0 32px; }
 .slide p,
 .slide li { font-size: var(--text-size); line-height: var(--text-lh); }
+
+/* --- レイアウト ---
+   どれも付けたときだけ効く (付けなければ上の「見出しが上端、下に縦積み」のまま)。
+   使わないものは削除してよい。色・フォントは変数から取るので、テーマがそのまま効く。 */
+
+/* .center (スライドに付ける): 縦横中央寄せ。表紙・章扉・終わりのスライド用 */
+.slide.center {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* .cols (見出しの下に置くラッパー): 段組み。比率は style="--cols: 2fr 1fr" で変える (既定は 1fr 1fr) */
+.cols {
+  display: grid;
+  grid-template-columns: var(--cols, 1fr 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.cols > * { min-width: 0; margin-top: 0; }
+.cols > * > :first-child { margin-top: 0; } /* 段ごとの先頭の高さを揃える (p と ul で既定の上マージンが違う) */
+
+/* .grid > .card: カードを並べる。列数は style="--n: 2" で変える (既定は 3) */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 56px;
+}
+/* 箱で囲まず、細い罫線 (文字色を薄めたもの) の下に見出しと本文を置く */
+.card {
+  padding-top: 20px;
+  border-top: 1px solid rgba(128, 128, 128, 0.6);
+  border-top-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-size) * 1.1);
+  color: var(--heading-fg);
+}
+.card p,
+.card li { font-size: calc(var(--text-size) * 0.8); }
+.card p { margin: 0; }
+
+/* .stat: 大きな数字 1 つと、その説明 */
+.stat strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 200px;
+  line-height: 1.1;
+  color: var(--accent);
+}
+.stat > span { display: block; margin-top: 16px; font-size: var(--text-size); }
+
+/* data-roll: 数字の桁が下から転がって上がり、目的の数字で止まる (カウントアップ)。
+   main.js が数字 1 桁ずつを「0〜9 を 2 周分縦に並べた窓」に差し替える。--to = 止まる位置 (10 + 数字)、--i = 左から何桁目か。
+   スライドに入るたびに再生される (display:none → 表示で CSS アニメーションが頭から始まる)。 */
+.roll,
+.roll-fixed {
+  display: inline-block;
+  height: 1.2em; /* 窓の高さ = 1 桁の高さ (字の上下が切れない余裕を含む) */
+  line-height: 1.2;
+  vertical-align: top;
+}
+.roll { overflow: hidden; font-variant-numeric: tabular-nums; } /* 桁の幅をそろえる */
+.roll-fixed { white-space: pre; } /* % , . などの数字以外 */
+.roll-strip {
+  display: block;
+  transform: translateY(calc(var(--to) * -1.2em)); /* 動かないときは、目的の数字が見える位置 */
+}
+.roll-strip > span { display: block; height: 1.2em; }
+.slide.active .roll-strip,
+.slide.leaving .roll-strip { /* leaving も含める: 切り替え中に旧スライドの数字が 0 に戻らないように */
+  animation: roll 1.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--t-ms) * 0.6ms + var(--i) * 90ms) backwards;
+}
+.fragment:not(.visible) .roll-strip { animation: none; } /* .fragment と併用: 出た瞬間から再生 */
+@keyframes roll { from { transform: translateY(0); } } /* 0 から、上の目的の位置まで */
+@media (prefers-reduced-motion: reduce) {
+  .roll-strip,
+  .arrow::before,
+  .arrow::after,
+  .slide mark { animation: none !important; }
+}
+
+/* blockquote (+ cite): 引用 */
+.slide blockquote {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: calc(var(--text-size) * 1.4);
+  line-height: 1.5;
+  color: var(--heading-fg);
+}
+.slide blockquote::before {
+  content: "\201C";
+  content: "\201C" / ""; /* 装飾なので読み上げ対象から外す (非対応ブラウザは上の行) */
+  display: block;
+  height: 0.5em;
+  font-size: 2.4em;
+  line-height: 1;
+  color: var(--accent);
+}
+.slide blockquote cite {
+  display: block;
+  margin-top: 24px;
+  font-family: var(--font-body);
+  font-size: calc(var(--text-size) * 0.7);
+  font-style: normal;
+  opacity: 0.7;
+}
+
+/* pre > code: コードブロック (シンタックスハイライトは無し) */
+.slide pre {
+  margin: 0;
+  padding: 24px 32px;
+  border-radius: 12px;
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+.slide pre code { padding: 0; background: none; font-size: inherit; }
+
+/* シンタックスハイライト: highlight.js が <code data-lang="python"> の中身を <span class="tok-…"> で包む */
+.tok-k { color: var(--tok-keyword); }
+.tok-s { color: var(--tok-string); }
+.tok-n { color: var(--tok-number); }
+.tok-f { color: var(--tok-func); }
+.tok-t { color: var(--tok-type); }
+.tok-c { color: var(--tok-comment); font-style: italic; }
+
+/* .flow > .node + .arrow: 図形を矢印で繋ぐ (横並び)。
+   矢印は、スライドに入ると (.fragment を付けたら、出ると) 左から伸びて、先端が付く。--i は何本目か (main.js が付ける)。
+   .arrow.dash は、点線が矢印の向きに流れ続ける */
+.flow { display: flex; align-items: center; }
+.flow + .flow { margin-top: 72px; }
+.node {
+  flex: none;
+  padding: 20px 36px;
+  border-radius: 12px;
+  background: var(--code-bg);
+  font-size: var(--text-size);
+  line-height: 1.3;
+  text-align: center;
+}
+.node.accent { background: var(--accent); color: var(--slide-bg); font-weight: bold; } /* 強調したい図形 */
+.arrow {
+  --delay: calc(var(--t-ms) * 0.6ms + var(--i, 0) * 450ms); /* 切り替えが落ち着いてから、1 本ずつ */
+  position: relative;
+  flex: 1 1 0;
+  min-width: 72px;
+  height: 24px;
+  color: var(--accent);
+}
+.arrow.fragment { --delay: 0ms; } /* キーで出す矢印は、出た瞬間に伸ばす */
+.arrow::before { /* 軸 */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 12px;
+  top: calc(50% - 2px);
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: left;
+}
+.arrow::after { /* 先端 */
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 16px;
+  height: 24px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.arrow > span { /* 矢印の上のラベル */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  font-size: 22px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--fg);
+  opacity: 0.7;
+}
+.arrow.dash::before {
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, currentColor 0 14px, transparent 14px 26px);
+}
+.slide.active .arrow::before,
+.slide.leaving .arrow::before { animation: arrow-draw 0.5s var(--t-ease) var(--delay) backwards; }
+.slide.active .arrow::after,
+.slide.leaving .arrow::after { animation: arrow-head 0.25s ease-out calc(var(--delay) + 0.4s) backwards; }
+.slide.active .arrow.dash::before,
+.slide.leaving .arrow.dash::before {
+  animation: arrow-draw 0.5s var(--t-ease) var(--delay) backwards, dash-flow 0.9s linear var(--delay) infinite;
+}
+.slide .arrow.fragment:not(.visible)::before,
+.slide .arrow.fragment:not(.visible)::after { animation: none; } /* 出る前は止めておく (出たときに頭から再生) */
+@keyframes arrow-draw { from { transform: scaleX(0); } }
+@keyframes arrow-head { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes dash-flow { to { background-position-x: 26px; } } /* 点線 1 周期ぶん */
+
+/* .compare: As-is / To-be の比較。 .as-is / .to-be の間に .arrow を置く。
+   ポイントは <mark> で強調する (どのスライドでも使える。.as-is の中は --accent-2 の色になる) */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 96px 1fr;
+  column-gap: 24px;
+  align-items: start;
+}
+.compare > .arrow { align-self: center; min-width: 0; }
+.compare h3 {
+  margin: 0 0 16px;
+  font-family: var(--font-body);
+  font-size: 24px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.compare ul { margin: 0; padding: 0; list-style: none; } /* 記号なし: 見出しと行頭をそろえる */
+.compare li + li { margin-top: 8px; }
+.compare li { font-size: calc(var(--text-size) * 0.9); }
+.compare .as-is { color: color-mix(in srgb, var(--fg) 70%, transparent); } /* 現状は引いて見せる */
+.compare .as-is h3 { color: color-mix(in srgb, var(--fg) 55%, transparent); }
+.compare .to-be h3 { color: var(--accent); }
+.compare .as-is mark { --mark: var(--accent-2); }
+
+.slide mark {
+  color: var(--heading-fg);
+  font-weight: bold;
+  /* 下 4 割にマーカー。スライドに入ると (.fragment なら出ると) 左から引かれる */
+  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--mark, var(--accent)) 55%, transparent) 60%) no-repeat left / 100% 100%;
+}
+.slide.active mark,
+.slide.leaving mark { animation: mark-in 0.6s var(--t-ease) calc(var(--t-ms) * 0.6ms + 0.3s) backwards; }
+.fragment:not(.visible) mark,
+mark.fragment:not(.visible) { animation: none; }
+@keyframes mark-in { from { background-size: 0% 100%; } }
 
 /* --- スライド切り替え演出 ---
    JS が #stage に data-anim="<name>" と --d (進む: 1 / 戻る: -1) を付け、
@@ -141,15 +390,21 @@ html, body {
 ::view-transition-old(*),
 ::view-transition-new(*) { height: 100%; }
 
-/* --- アニメーション(フラグメント) --- */
+/* --- アニメーション(フラグメント) ---
+   既定は下から少し浮かんで出る。data-fx で出方を変える (.visible より前に書く: 同じ詳細度なので後勝ち) */
 .fragment {
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity 0.3s, transform 0.3s;
+  transition: opacity 0.3s, transform 0.3s, filter 0.3s;
 }
+.fragment[data-fx="left"] { transform: translateX(-48px); }
+.fragment[data-fx="right"] { transform: translateX(48px); }
+.fragment[data-fx="zoom"] { transform: scale(0.85); }
+.fragment[data-fx="blur"] { transform: none; filter: blur(10px); }
 .fragment.visible {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
 /* --- UI (ページ番号 / フルスクリーンボタン) ---

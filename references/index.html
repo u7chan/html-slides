@@ -15,7 +15,23 @@
   <div id="viewport">
   <main id="stage">
     <!--
+      このデッキは見本集。全部を使うのではなく、内容に合うものだけ選び、不要なスライドは消す。
+
       スライド: <section class="slide"> を並べる。 .fragment を付けた要素は押下ごとに順に表示される。
+
+      レイアウト (付けなければ「見出しが上端、下に縦積み」):
+        - <section class="slide center"> : 縦横中央寄せ (表紙・章扉・終わり)
+        - <div class="cols"> : 2 段組み。比率は style="--cols: 2fr 1fr"
+        - <div class="grid"> + <div class="card"> : カードを並べる。列数は style="--n: 2"
+        - <div class="flow"> : 図形 (.node) を矢印 (.arrow) で繋ぐ。矢印は左から伸びる。 .arrow.dash は点線が流れ続ける
+        - <div class="compare"> : As-is / To-be の比較 (.as-is と .to-be の間に .arrow)
+        - <div class="stat"> : 大きな数字 / <blockquote> : 引用
+        - <pre><code data-lang="python"> : コード (シンタックスハイライト付き。言語: js / py / go / rust / sh / json / css / html)
+        - <mark> : ポイントの強調 (どのスライドでも。マーカーが引かれる)
+
+      コンテンツのアニメーション:
+        - .fragment の data-fx で出方を変える (未指定は下から浮かぶ)。値: left / right / zoom / blur
+        - data-roll : 数字の桁が転がって上がり、目的の数字で止まる (カウントアップ)。 <strong data-roll>98%</strong>
 
       切り替え演出: data-transition で指定する (未指定は fade)。
         - <main id="stage" data-transition="push"> : デッキ全体の既定
@@ -24,17 +40,123 @@
         値: fade / push / cut / morph / zoom / cube / flip
         morph は、前後のスライドで data-morph="名前" が同じ要素どうしを滑らかに繋ぐ (.fragment との併用は不可)
     -->
-    <section class="slide">
+    <section class="slide center">
       <h1>Slide Title</h1>
       <p>Press Space / Enter / → / ↓ to start</p>
     </section>
 
+    <!-- ここからレイアウトのサンプル -->
+    <section class="slide">
+      <h2>Cols</h2>
+      <div class="cols">
+        <div>
+          <p>左に文章、右に図やコード</p>
+          <p><code>class="cols"</code></p>
+        </div>
+        <ul>
+          <li>比率は <code>--cols</code></li>
+          <li>例: <code>2fr 1fr</code></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Grid</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Card 1</h3>
+          <p>並列の 3 点を並べる</p>
+        </div>
+        <div class="card">
+          <h3>Card 2</h3>
+          <p>中身は <code>card</code></p>
+        </div>
+        <div class="card">
+          <h3>Card 3</h3>
+          <p>列数は <code>--n</code></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Flow</h2>
+      <div class="flow">
+        <div class="node">Client</div>
+        <div class="arrow"><span>HTTP</span></div>
+        <div class="node">API</div>
+        <div class="arrow"><span>SQL</span></div>
+        <div class="node accent">DB</div>
+      </div>
+      <div class="flow">
+        <div class="node">Producer</div>
+        <div class="arrow dash"></div>
+        <div class="node">Queue</div>
+        <div class="arrow dash"></div>
+        <div class="node">Worker</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Compare</h2>
+      <div class="compare">
+        <div class="as-is">
+          <h3>As-is</h3>
+          <ul>
+            <li>手作業で <mark>3 日</mark> かかる</li>
+            <li>担当者ごとに結果が違う</li>
+          </ul>
+        </div>
+        <div class="arrow"></div>
+        <div class="to-be">
+          <h3>To-be</h3>
+          <ul>
+            <li>自動化で <mark>10 分</mark></li>
+            <li>誰がやっても同じ結果</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide center">
+      <div class="stat">
+        <strong data-roll>98%</strong>
+        <span>数字を 1 つだけ見せる <code>class="stat"</code> + <code>data-roll</code></span>
+      </div>
+    </section>
+
+    <section class="slide center">
+      <blockquote>
+        引用は、中央寄せのスライドに置くと映える
+        <cite>— 出典 <code>blockquote</code> + <code>cite</code></cite>
+      </blockquote>
+    </section>
+
+    <section class="slide">
+      <h2>Code</h2>
+      <pre><code data-lang="python"># 挨拶を返す
+def greet(name: str, times: int = 1) -> str:
+    return f"Hello, {name}!" * times
+
+print(greet("slides", 3))</code></pre>
+    </section>
+
+    <!-- ここからコンテンツのアニメーションのサンプル -->
     <section class="slide">
       <h2>Animation</h2>
       <ul>
         <li class="fragment">First point</li>
         <li class="fragment">Second point</li>
         <li class="fragment">Third point</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h2>Animation: data-fx</h2>
+      <ul>
+        <li class="fragment" data-fx="left"><code>left</code> 左から入る</li>
+        <li class="fragment" data-fx="right"><code>right</code> 右から入る</li>
+        <li class="fragment" data-fx="zoom"><code>zoom</code> 拡大しながら出る</li>
+        <li class="fragment" data-fx="blur"><code>blur</code> ぼかしが解ける</li>
       </ul>
     </section>
 
@@ -87,7 +209,7 @@
       <p><code>data-transition="cut"</code></p>
     </section>
 
-    <section class="slide">
+    <section class="slide center">
       <h2>The End</h2>
     </section>
   </main>
@@ -104,6 +226,7 @@
     </svg>
   </button>
 
+  <script src="highlight.js"></script> <!-- コードのシンタックスハイライト。コードのスライドを使わないなら、この行ごと消してよい -->
   <script src="main.js"></script>
 </body>
 </html>

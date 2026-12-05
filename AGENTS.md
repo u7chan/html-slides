@@ -5,7 +5,7 @@
 ## 構成
 
 - `SKILL.md`: エージェントスキル本体。テンプレートをコピーしてデッキを作る手順と、記法・テーマ・制約を書いている。
-- `references/`: スライドのテンプレート (`index.html` / `style.css` / `main.js` / `themes/`)。そのままビルドできるサンプルデッキを兼ねる。
+- `references/`: スライドのテンプレート (`index.html` / `style.css` / `main.js` / `highlight.js` / `themes/`)。そのままビルドできるサンプルデッキを兼ねる。
 - `scripts/build.py`: `index.html` が参照する CSS / JS / `url()` のフォント・画像を埋め込み、単一の HTML にする。標準ライブラリのみ。
 - `dist/`: ビルド出力 (git 管理外)。
 

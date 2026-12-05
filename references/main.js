@@ -120,6 +120,44 @@
     if (cur > 0) go(cur - 1, fragmentsOf(cur - 1).length);
   }
 
+  // --- 数字のロール (data-roll) ---
+  // data-roll の要素の数字を 1 桁ずつ、0〜9 を 2 周分縦に並べた「窓」に差し替える (見た目と動きは CSS)。
+  // 止まる位置は 2 周目の d 番目 (--to = 10 + d): どの桁も最低 1 周は回る。数字以外 (% , . 単位) はそのまま残す。
+  document.querySelectorAll('[data-roll]').forEach((el) => {
+    const text = el.textContent.trim();
+    el.setAttribute('role', 'img'); // 分解した桁は読み上げ対象から外し、元の文字列を読ませる
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    let col = 0; // 左から何桁目の数字か (止まる順番をずらすのに使う)
+    for (const ch of text) {
+      const cell = document.createElement('span');
+      cell.setAttribute('aria-hidden', 'true');
+      if (/[0-9]/.test(ch)) {
+        cell.className = 'roll';
+        cell.style.setProperty('--to', 10 + Number(ch));
+        cell.style.setProperty('--i', col++);
+        const strip = document.createElement('span');
+        strip.className = 'roll-strip';
+        for (let n = 0; n < 20; n++) {
+          const d = document.createElement('span');
+          d.textContent = n % 10;
+          strip.append(d);
+        }
+        cell.append(strip);
+      } else {
+        cell.className = 'roll-fixed';
+        cell.textContent = ch;
+      }
+      el.append(cell);
+    }
+  });
+
+  // --- 矢印の順番 (.flow) ---
+  // .flow の中の .arrow に、何本目かを --i として付ける (CSS が 1 本ずつ時間をずらして伸ばすのに使う)
+  document.querySelectorAll('.flow').forEach((flow) => {
+    flow.querySelectorAll('.arrow').forEach((arrow, i) => arrow.style.setProperty('--i', i));
+  });
+
   // --- キー操作 ---
   const NEXT_KEYS = new Set([' ', 'Enter', 'ArrowRight', 'ArrowDown']);
   const PREV_KEYS = new Set(['Backspace', 'ArrowLeft', 'ArrowUp']);

@@ -1,6 +1,6 @@
 ---
 name: html-slides
-description: 単一の HTML ファイルで動くスライド (プレゼン資料・発表デッキ) を作る。キー/スワイプ操作、切り替え演出、ページ内アニメーション、テーマとフォントの差し替えに対応し、CSS・JS・フォントを埋め込んだ 1 ファイルを出力する。「スライドを作って」「プレゼン資料を HTML で」「発表用のデッキ」「slide deck / presentation を作りたい」など、HTML スライドの作成・編集の依頼で使う。
+description: 単一の HTML ファイルで動くスライド (プレゼン資料・発表デッキ) を作る。キー/スワイプ操作、切り替え演出、レイアウト (中央寄せ・段組み・カード・図形と矢印・As-is/To-be 比較・数字・引用・シンタックスハイライト付きコード)、ページ内アニメーション (数字のロール・矢印・強調マーカーなど)、テーマとフォントの差し替えに対応し、CSS・JS・フォントを埋め込んだ 1 ファイルを出力する。「スライドを作って」「プレゼン資料を HTML で」「発表用のデッキ」「slide deck / presentation を作りたい」など、HTML スライドの作成・編集の依頼で使う。
 ---
 
 # html-slides
@@ -18,9 +18,9 @@ description: 単一の HTML ファイルで動くスライド (プレゼン資�
    mkdir -p slides && cp -r <skill-dir>/references/. slides/
    ```
 
-   `slides/` に `index.html` / `style.css` / `main.js` / `themes/` ができる。
+   `slides/` に `index.html` / `style.css` / `main.js` / `highlight.js` / `themes/` ができる。
 
-2. **`slides/index.html` のスライドを書き換える。** `<main id="stage">` の中身はサンプル (演出のデモ) なので消して、内容に合わせた `<section class="slide">` を並べる。書き方は下の「スライドの書き方」を参照。`<title>` も直す。
+2. **`slides/index.html` のスライドを書き換える。** `<main id="stage">` の中身はレイアウト・アニメーション・切り替え演出の**見本集**なので、全部消して、内容に合わせた `<section class="slide">` を並べる。見本は全部使うものではない。**内容に合うものだけ選んで**使う (選び方は「スライドの書き方」)。`<title>` も直す。
 3. **テーマとフォントを決める。** 指定がなければ同梱の `midnight` かテーマなしのままでよい。「テーマとフォント」を参照。
 4. **ビルドする。**
 
@@ -46,14 +46,49 @@ description: 単一の HTML ファイルで動くスライド (プレゼン資�
 </section>
 ```
 
-- 見出しは表紙が `h1`、それ以外は `h2`。本文は `p` / `li`。見出しはスライドの上端に固定される。
+- 見出しは表紙が `h1`、それ以外は `h2`。本文は `p` / `li`。見出しはスライドの上端に固定される (`center` のスライドを除く)。
 - `.fragment` を付けた要素は、キーを押すたびに順に表示される。最後まで出ると次のスライドへ進む。
-- **切り替え演出**は `data-transition` で指定する。`fade` / `push` / `cut` / `morph` / `zoom` / `cube` / `flip`。未指定は `fade`。
-  - `<main id="stage" data-transition="push">`: デッキ全体の既定。
-  - `<section class="slide" data-transition="cube">`: そのスライドに**入る**ときの演出 (既定より優先)。戻るときは、離れるスライドの演出が逆向きに再生される。
-  - `morph` は、前後のスライドで `data-morph="名前"` が同じ要素どうしを滑らかに繋ぐ。`.fragment` との併用は不可。非対応ブラウザではフェードになる。
 - 操作 (発表者に伝えるとき用): Space / Enter / → / ↓ で次、Backspace / ← / ↑ で前、スワイプとタップ、右下のボタンでフルスクリーン。
 - ステージは 1280×720 固定で、はみ出した分は**切り取られる**。1 枚に詰め込みすぎない。`--text-size` などで調整するか、スライドを分ける。
+- **見本は選んで使う。** レイアウト・アニメーション・切り替え演出は、内容が必要とするものだけを使う。迷ったら、見出し + 箇条書き (または `.fragment` だけ) の素のスライドでよい。演出はデッキ全体で 1〜2 種類に絞ったほうが締まる。
+
+### レイアウト
+
+付けなければ「見出しが上端、その下に縦積み」。使うときだけ、次の表のとおりに書く (見本は `references/index.html` のサンプル)。
+
+| 用途 | 書き方 |
+| --- | --- |
+| 表紙・章扉・終わり | `<section class="slide center">`: 縦横中央寄せ |
+| 2 つを並べる (文章と図、比較) | 見出しの下に `<div class="cols">子 2 つ</div>`。比率は `style="--cols: 2fr 1fr"` (既定は `1fr 1fr`) |
+| 並列の 3 点 (特徴、手順) | `<div class="grid"><div class="card"><h3>題</h3><p>説明</p></div>…</div>`。列数は `style="--n: 2"` (既定は 3) |
+| 図形を矢印で繋ぐ (構成図、処理の流れ) | `<div class="flow"><div class="node">A</div><div class="arrow"><span>ラベル</span></div><div class="node accent">B</div></div>`。`node` と `arrow` を交互に並べる。`node accent` は強調したい図形。ラベルは省略可 |
+| As-is / To-be の比較 (改善前後) | `<div class="compare"><div class="as-is"><h3>As-is</h3><ul>…</ul></div><div class="arrow"></div><div class="to-be"><h3>To-be</h3><ul>…</ul></div></div>`。3 つの子 (`as-is` / `arrow` / `to-be`) を必ずこの順に置く |
+| 数字を 1 つ見せる | `<div class="stat"><strong data-roll>98%</strong><span>説明</span></div>`。`center` のスライドに置く。`data-roll` は数字の桁が転がって止まる演出 (後述) |
+| 引用 | `<blockquote>本文<cite>出典</cite></blockquote>`。`center` のスライドに置く |
+| コード | `<pre><code data-lang="python">…</code></pre>`。`data-lang` を付けるとシンタックスハイライトがかかる (言語は下記)。`<` `&` は `&lt;` `&amp;` にする。インデントは揃えなくてよい (共通の字下げは取られる) |
+
+- `cols` / `grid` / `flow` / `compare` はラッパーなので、見出し (`h2`) はその外に書く。段数・列数・図形の数を増やしすぎると文字が窮屈になる (`cols` と `grid` は 2〜3、`flow` は 4 つまで)。
+- 矢印は横向きのみ。`flow` は 1 行に収める (複数行にしたいときは `flow` を縦に重ねる)。
+- **コードの言語**: `js` (`ts` / `jsx` / `tsx` も可) / `py` / `go` / `rust` / `sh` (`bash` も可) / `json` / `css` / `html`。ほかの言語は `data-lang` を付けない (色なしのまま)。ハイライトは正規表現による簡易版で、厳密な構文解析ではない。
+- 色とフォントは変数 (`--accent` / `--code-bg` / `--font-heading` など) から取るので、テーマを替えれば一緒に変わる。
+
+### コンテンツのアニメーション
+
+- `.fragment` に `data-fx` を付けると出方が変わる。`left` (左から) / `right` (右から) / `zoom` (拡大しながら) / `blur` (ぼかしが解ける)。未指定は下から少し浮かぶ。
+- 例: `cols` の左の段に `data-fx="left"`、右の段に `data-fx="right"` を付けた `.fragment`。
+- `data-roll` (数字の要素に付ける): 数字の桁が下から転がって上がり、目的の数字で止まる (カウントアップ)。`<strong data-roll>98%</strong>`。`%` `,` `.` や単位はそのまま残り、数字 (半角) だけが回る。スライドに入るたびに再生され、`.fragment` と併用すれば出た瞬間に再生される。
+- `.arrow` (`flow` / `compare` の中): スライドに入ると左から伸びて先端が付く。`flow` の中では 1 本ずつ順に伸びる。`.arrow.dash` にすると点線が矢印の向きに流れ続ける (データやメッセージが流れ続けるイメージ)。`.arrow` に `.fragment` を付けると、キーを押したときに伸びる。
+- `<mark>` (ポイントの強調): 文字が太くなり、下にマーカーが左から引かれる。どのスライドでも使え、`compare` の `as-is` の中では警告色 (`--accent-2`) になる。1 スライドに 1〜2 か所まで。多いと強調にならない。
+- `.fragment` は 1 要素 1 ステップ。複数の要素を同じキー操作で同時に出す仕組みは無い (1 つのラッパーに `.fragment` を付ければ、その中身は一緒に出る)。
+
+### 切り替え演出
+
+`data-transition` で指定する。`fade` / `push` / `cut` / `morph` / `zoom` / `cube` / `flip`。未指定は `fade`。
+
+- `<main id="stage" data-transition="push">`: デッキ全体の既定。
+- `<section class="slide" data-transition="cube">`: そのスライドに**入る**ときの演出 (既定より優先)。戻るときは、離れるスライドの演出が逆向きに再生される。
+- `morph` は、前後のスライドで `data-morph="名前"` が同じ要素どうしを滑らかに繋ぐ。`.fragment` との併用は不可。非対応ブラウザではフェードになる。
+- 全体の既定を 1 つ決め、見せ場のスライドにだけ個別に指定するくらいがよい。
 
 ## テーマとフォント
 
@@ -65,6 +100,7 @@ description: 単一の HTML ファイルで動くスライド (プレゼン資�
 | `--heading-fg` / `--accent` / `--accent-2` / `--code-bg` | 見出し色 / アクセント 2 色 / `code` の背景 |
 | `--font-body` / `--font-heading` / `--font-mono` | 本文 / 見出し / 等幅のフォント |
 | `--heading-weight` / `--h1-size` / `--h2-size` / `--text-size` / `--text-lh` | 見出しの太さ / 各サイズ / 行間 |
+| `--tok-keyword` / `--tok-string` / `--tok-number` / `--tok-func` / `--tok-type` / `--tok-comment` | コードのシンタックスハイライトの色 (`--code-bg` の上で読める色にする) |
 | `--slide-padding` / `--stage-w` / `--stage-h` | スライドの余白 / ステージの寸法 |
 | `--t-ms` / `--t-ease` / `--ui-opacity` | 切り替えの長さと緩急 / ページ番号とボタンの不透明度 |
 
@@ -80,5 +116,6 @@ description: 単一の HTML ファイルで動くスライド (プレゼン資�
 - `build.py` が埋め込むのは、`<link rel="stylesheet" href="….css">`、`<script src="….js">`、CSS 内の `url(相対パス)` だけ。属性は二重引用符で書く。
 - **`<img src="a.png">` は埋め込まれない**。ビルド後に参照が切れる。画像は CSS の `background-image: url(相対パス)` で指定するか、`data:` URI を直接書く。
 - `http(s)://` などの外部 URL はそのまま残る。参照先のファイルが存在しないとビルドはエラーで止まる。
-- `style.css` 末尾の「サンプルデッキ用」(`code`、`.box`) は、使わなければ削除してよい。
-- `main.js` が `.slide` / `.fragment` / `#stage` / `#page` / `#fullscreen` の ID・クラスに依存している。これらの名前は変えない。
+- `style.css` の「レイアウト」節 (使わないものだけ) と、末尾の「サンプルデッキ用」(`code`、`.box`) は、使わなければ削除してよい。
+- `main.js` が `.slide` / `.fragment` / `#stage` / `#page` / `#fullscreen` の ID・クラスと、`data-roll` / `.flow` / `.arrow` に依存している。これらの名前は変えない。
+- `highlight.js` はコードのハイライト専用で、ほかから独立している。コードのスライドを使わないなら、`index.html` の `<script src="highlight.js">` と `highlight.js` を消してよい。
