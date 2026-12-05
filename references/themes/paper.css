@@ -1,0 +1,36 @@
+/* テーマ: paper (オフホワイトの紙 + 極太のゴシック + 朱色 1 色)
+   読み物・勉強会・図解向け。強調 (--accent) は朱色 1 色に絞り、引いて見せたいもの (--accent-2) は暖かいグレーにする。
+   作り方は themes/midnight.css の冒頭を参照 */
+
+:root[data-theme="paper"] {
+  /* 色 */
+  --bg: #1b1a18;          /* 画面の余白 (レターボックス) */
+  --slide-bg: #f7f4ee;
+  --fg: #1c1c1c;
+  --heading-fg: #121212;
+  --accent: #c93d16;      /* 朱色。--slide-bg の上で約 4.6:1 */
+  --accent-2: #6f695f;    /* As-is など、引いて見せたいものの色。--slide-bg の上で 5.0:1 */
+  --code-bg: #ebe6dc;
+
+  /* フォント: 日本語のゴシック。--font-heading は本文と同じ (style.css の既定) で、太さだけ変える */
+  --font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  --heading-weight: 900;
+  --h1-size: 96px;
+  --h2-size: 60px;
+
+  /* コードのシンタックスハイライト (--code-bg の上で、どれも 4.5:1 以上) */
+  --tok-keyword: #b4231c;
+  --tok-string: #0b5a8a;
+  --tok-number: #8a4b00;
+  --tok-func: #6a3fb5;
+  --tok-type: #0f6b4f;
+  --tok-comment: #6a645a;
+}
+
+/* 見出しの字面: 詰めて、下に太い罫線を引く (中央寄せのスライドには引かない) */
+:root[data-theme="paper"] .slide h1,
+:root[data-theme="paper"] .slide h2 { letter-spacing: -0.02em; }
+:root[data-theme="paper"] .slide:not(.center) h2 {
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--heading-fg);
+}

@@ -123,6 +123,7 @@ html, body {
 }
 .card h3 {
   margin: 0 0 8px;
+  font-weight: var(--heading-weight);
   font-family: var(--font-heading);
   font-size: calc(var(--text-size) * 1.1);
   color: var(--heading-fg);
@@ -134,6 +135,7 @@ html, body {
 /* .stat: 大きな数字 1 つと、その説明 */
 .stat strong {
   display: block;
+  font-weight: var(--heading-weight);
   font-family: var(--font-heading);
   font-size: 200px;
   line-height: 1.1;
@@ -317,6 +319,7 @@ html, body {
 .compare > .arrow { align-self: center; min-width: 0; }
 .compare h3 {
   margin: 0 0 16px;
+  font-weight: var(--heading-weight);
   font-family: var(--font-body);
   font-size: 24px;
   letter-spacing: 0.14em;
@@ -417,14 +420,25 @@ mark.fragment:not(.visible) { animation: none; }
 .fragment[data-fx="right"] { transform: translateX(48px); }
 .fragment[data-fx="zoom"] { transform: scale(0.85); }
 .fragment[data-fx="blur"] { transform: none; filter: blur(10px); }
+.fragment[data-fx="pulse"] { transform: none; transform-origin: left center; } /* 出た瞬間に一瞬だけ寄って戻る (下の fx-pulse) */
+.center .fragment[data-fx="pulse"] { transform-origin: center; }
+.fragment[data-fx="wipe"] { /* 右側を閉じておき、出るときに左から開く。マイナスの余白は、字の上下と、li の外にある「・」を切らないため */
+  clip-path: inset(-20px 100% -20px -64px);
+  transition: opacity 0s, clip-path 0.6s var(--t-ease); /* 不透明度は即座に切り替え、拭き取りだけを見せる */
+}
 .fragment.visible {
   opacity: 1;
   transform: none;
   filter: none;
 }
+.fragment[data-fx="wipe"].visible { clip-path: inset(-20px -20px -20px -64px); }
+.fragment[data-fx="pulse"].visible { animation: fx-pulse 0.7s var(--t-ease); }
+@keyframes fx-pulse { 0% { transform: scale(0.9); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { /* 動かさず、フェードだけで出す */
   .fragment,
   .fragment[data-fx] { transform: none; filter: none; }
+  .fragment[data-fx="wipe"] { clip-path: none; transition: opacity 0.3s; } /* 出る前は opacity: 0 のまま (.fragment) */
+  .fragment[data-fx="pulse"].visible { animation: none; }
 }
 
 /* --- UI (ページ番号 / フルスクリーンボタン) ---
