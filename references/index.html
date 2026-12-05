@@ -7,7 +7,8 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <!-- テーマ: 上の <html data-theme="..."> と、ここで読み込む themes/*.css の名前を揃える。
-       data-theme を外せば「テーマなし」(style.css の既定) になる。作り方は themes/midnight.css の冒頭を参照 -->
+       data-theme を外せば「テーマなし」(style.css の既定) になる。同梱: midnight (ダーク) / paper (オフホワイト + 朱色)。
+       作り方は themes/midnight.css の冒頭を参照 -->
   <link rel="stylesheet" href="themes/midnight.css">
 </head>
 <body>
@@ -30,7 +31,7 @@
         - <mark> : ポイントの強調 (どのスライドでも。マーカーが引かれる)
 
       コンテンツのアニメーション:
-        - .fragment の data-fx で出方を変える (未指定は下から浮かぶ)。値: left / right / zoom / blur
+        - .fragment の data-fx で出方を変える (未指定は下から浮かぶ)。値: left / right / zoom / blur / pulse (一瞬拡大して戻る) / wipe (左から拭き取るように出る)
         - data-roll : 数字の桁が転がって上がり、目的の数字で止まる (カウントアップ)。 <strong data-roll>98%</strong>
 
       切り替え演出: data-transition で指定する (未指定は fade)。
@@ -157,6 +158,8 @@ print(greet("slides", 3))</code></pre>
         <li class="fragment" data-fx="right"><code>right</code> 右から入る</li>
         <li class="fragment" data-fx="zoom"><code>zoom</code> 拡大しながら出る</li>
         <li class="fragment" data-fx="blur"><code>blur</code> ぼかしが解ける</li>
+        <li class="fragment" data-fx="pulse"><code>pulse</code> 一瞬だけ拡大して戻る (強調)</li>
+        <li class="fragment" data-fx="wipe"><code>wipe</code> 左から拭き取るように現れる (ブロック向け)</li>
       </ul>
     </section>
 
