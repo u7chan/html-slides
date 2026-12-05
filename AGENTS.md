@@ -20,3 +20,5 @@
 - 見た目は `references/style.css` の `:root` の CSS 変数と、`references/themes/*.css` (`:root[data-theme="名前"]` で上書き) で変える。`data-theme` を付けない状態が「テーマなし」の既定で、この見た目は変えない。
 - `build.py` が埋め込むのは、`<link rel="stylesheet" href="….css">`、`<script src="….js">`、CSS 内の `url(相対パス)`。`<img src>` は対象外。
 - `references/` や `scripts/` のパス・仕様を変えたら、`SKILL.md` の手順と記述も合わせて直す。
+- Mac の Safari はサポート外 (後読みの正規表現・`color-mix` を使っている)。Safari 向けの回避策を足さない。
+- CSS の「出る前は `animation: none` で止める」規則 (`.fragment:not(.visible) …`) は、同じ詳細度の `.slide.active …` と記述順だけで勝っている。順番を入れ替えない。

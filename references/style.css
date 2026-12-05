@@ -144,6 +144,7 @@ html, body {
 /* data-roll: 数字の桁が下から転がって上がり、目的の数字で止まる (カウントアップ)。
    main.js が数字 1 桁ずつを「0〜9 を 2 周分縦に並べた窓」に差し替える。--to = 止まる位置 (10 + 数字)、--i = 左から何桁目か。
    スライドに入るたびに再生される (display:none → 表示で CSS アニメーションが頭から始まる)。 */
+[data-roll] { white-space: nowrap; } /* 桁と桁の間で折り返さない */
 .roll,
 .roll-fixed {
   display: inline-block;
@@ -154,15 +155,18 @@ html, body {
 .roll { overflow: hidden; font-variant-numeric: tabular-nums; } /* 桁の幅をそろえる */
 .roll-fixed { white-space: pre; } /* % , . などの数字以外 */
 .roll-strip {
+  --delay: calc(var(--t-ms) * 0.6ms + var(--i) * 90ms); /* 切り替えが落ち着いてから、桁ごとに少しずつ遅らせる */
   display: block;
   transform: translateY(calc(var(--to) * -1.2em)); /* 動かないときは、目的の数字が見える位置 */
 }
+.fragment .roll-strip { --delay: calc(var(--i) * 90ms); } /* キーで出す数字は、出た直後から転がす */
 .roll-strip > span { display: block; height: 1.2em; }
 .slide.active .roll-strip,
 .slide.leaving .roll-strip { /* leaving も含める: 切り替え中に旧スライドの数字が 0 に戻らないように */
-  animation: roll 1.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--t-ms) * 0.6ms + var(--i) * 90ms) backwards;
+  animation: roll 1.4s cubic-bezier(0.16, 1, 0.3, 1) var(--delay) backwards;
 }
-.fragment:not(.visible) .roll-strip { animation: none; } /* .fragment と併用: 出た瞬間から再生 */
+/* 出る前は止めておく (出たときに頭から再生)。上の規則と詳細度が同じで、後に書いたほうが勝つ。順番を変えない */
+.fragment:not(.visible) .roll-strip { animation: none; }
 @keyframes roll { from { transform: translateY(0); } } /* 0 から、上の目的の位置まで */
 @media (prefers-reduced-motion: reduce) {
   .roll-strip,
@@ -206,6 +210,7 @@ html, body {
   font-family: var(--font-mono);
   font-size: 24px;
   line-height: 1.5;
+  tab-size: 4; /* タブ字下げのコード (Go など) が 8 桁幅にならないように */
   overflow: hidden;
 }
 .slide pre code { padding: 0; background: none; font-size: inherit; }
@@ -241,7 +246,8 @@ html, body {
   height: 24px;
   color: var(--accent);
 }
-.arrow.fragment { --delay: 0ms; } /* キーで出す矢印は、出た瞬間に伸ばす */
+.fragment .arrow { --delay: calc(var(--i, 0) * 450ms); } /* キーで出す図 (.flow.fragment など) の矢印は、出た直後から順に伸ばす */
+.arrow.fragment { --delay: 0ms; } /* キーで出す矢印そのものは、出た瞬間に伸ばす (上の規則より後に書く) */
 .arrow::before { /* 軸 */
   content: "";
   position: absolute;
@@ -279,6 +285,8 @@ html, body {
 .arrow.dash::before {
   border-radius: 0;
   background: repeating-linear-gradient(90deg, currentColor 0 14px, transparent 14px 26px);
+  background-size: 26px 100%; /* 1 周期ぶんのタイルにして、流したときに継ぎ目で点線の位相がずれないようにする */
+  background-repeat: repeat-x;
 }
 .slide.active .arrow::before,
 .slide.leaving .arrow::before { animation: arrow-draw 0.5s var(--t-ease) var(--delay) backwards; }
@@ -288,8 +296,12 @@ html, body {
 .slide.leaving .arrow.dash::before {
   animation: arrow-draw 0.5s var(--t-ease) var(--delay) backwards, dash-flow 0.9s linear var(--delay) infinite;
 }
+/* 出る前は止めておく (出たときに頭から再生)。矢印そのものか、それを含むラッパーが .fragment のとき。
+   上の .slide.active … .arrow.dash::before と詳細度が同じで、後に書いたほうが勝つ。順番を変えない */
 .slide .arrow.fragment:not(.visible)::before,
-.slide .arrow.fragment:not(.visible)::after { animation: none; } /* 出る前は止めておく (出たときに頭から再生) */
+.slide .arrow.fragment:not(.visible)::after,
+.slide .fragment:not(.visible) .arrow::before,
+.slide .fragment:not(.visible) .arrow::after { animation: none; }
 @keyframes arrow-draw { from { transform: scaleX(0); } }
 @keyframes arrow-head { from { opacity: 0; transform: translateX(-10px); } }
 @keyframes dash-flow { to { background-position-x: 26px; } } /* 点線 1 周期ぶん */
@@ -319,13 +331,17 @@ html, body {
 .compare .as-is mark { --mark: var(--accent-2); }
 
 .slide mark {
+  --delay: calc(var(--t-ms) * 0.6ms + 0.3s);
   color: var(--heading-fg);
   font-weight: bold;
   /* 下 4 割にマーカー。スライドに入ると (.fragment なら出ると) 左から引かれる */
   background: linear-gradient(transparent 60%, color-mix(in srgb, var(--mark, var(--accent)) 55%, transparent) 60%) no-repeat left / 100% 100%;
 }
+.fragment mark,
+mark.fragment { --delay: 0.1s; } /* キーで出すときは、出た直後に引く (上の .slide mark より後に書く) */
 .slide.active mark,
-.slide.leaving mark { animation: mark-in 0.6s var(--t-ease) calc(var(--t-ms) * 0.6ms + 0.3s) backwards; }
+.slide.leaving mark { animation: mark-in 0.6s var(--t-ease) var(--delay) backwards; }
+/* 出る前は止めておく。上の規則と詳細度が同じで、後に書いたほうが勝つ。順番を変えない */
 .fragment:not(.visible) mark,
 mark.fragment:not(.visible) { animation: none; }
 @keyframes mark-in { from { background-size: 0% 100%; } }
@@ -405,6 +421,10 @@ mark.fragment:not(.visible) { animation: none; }
   opacity: 1;
   transform: none;
   filter: none;
+}
+@media (prefers-reduced-motion: reduce) { /* 動かさず、フェードだけで出す */
+  .fragment,
+  .fragment[data-fx] { transform: none; filter: none; }
 }
 
 /* --- UI (ページ番号 / フルスクリーンボタン) ---

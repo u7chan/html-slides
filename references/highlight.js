@@ -5,7 +5,7 @@
 (() => {
   // 規則は [クラス名, 正規表現の文字列] の並び。先に書いたものが優先される
   // (コメントと文字列を先に取るので、その中身をキーワードとして拾わない)。キャプチャグループは使わない。
-  const words = (list) => `\\b(?:${list.split(' ').join('|')})\\b`;
+  const words = (list) => `(?<!\\.)\\b(?:${list.split(' ').join('|')})\\b`; // 直前が . のもの (a.type など) は取らない
   const NUM = /\b(?:0[xX][\da-fA-F_]+|\d[\d_]*(?:\.\d+)?)\b/.source;
   const TYPE = /\b[A-Z]\w*\b/.source;
   const FUNC = /[A-Za-z_$][\w$]*(?=\s*\()/.source;
