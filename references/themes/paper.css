@@ -1,5 +1,5 @@
-/* テーマ: paper (オフホワイトの紙 + 極太のゴシック + 朱色 1 色)
-   読み物・勉強会・図解向け。強調 (--accent) は朱色 1 色に絞り、引いて見せたいもの (--accent-2) は暖かいグレーにする。
+/* テーマ: paper (オフホワイトの紙 + 太いゴシック + 朱色 1 色)
+   読み物・勉強会・図解向け。強調 (--accent) は朱色 1 色に絞り、As-is の中の mark (マーカー) は暖かいグレー (--accent-2) にする。
    作り方は themes/midnight.css の冒頭を参照 */
 
 :root[data-theme="paper"] {
@@ -9,7 +9,7 @@
   --fg: #1c1c1c;
   --heading-fg: #121212;
   --accent: #c93d16;      /* 朱色。--slide-bg の上で約 4.6:1 */
-  --accent-2: #6f695f;    /* As-is など、引いて見せたいものの色。--slide-bg の上で 5.0:1 */
+  --accent-2: #6f695f;    /* As-is の中の mark (マーカー) の色。--slide-bg の上で 5.0:1 */
   --code-bg: #ebe6dc;
 
   /* フォント: 日本語のゴシック。--font-heading は本文と同じ (style.css の既定) で、太さだけ変える */
