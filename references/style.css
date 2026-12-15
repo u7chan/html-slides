@@ -88,6 +88,10 @@ html, body {
 .slide p,
 .slide li { font-size: var(--text-size); line-height: var(--text-lh); }
 
+/* 画像は段・カードの幅に収め、縦横比を保つ (align-self: 縦積みの flex で横に引き伸ばされるのを防ぐ) */
+.slide img { max-width: 100%; height: auto; }
+.slide > img { align-self: center; }
+
 /* --- レイアウト ---
    どれも付けたときだけ効く (付けなければ上の「見出しが上端、下に縦積み」のまま)。
    使わないものは削除してよい。色・フォントは変数から取るので、テーマがそのまま効く。 */
