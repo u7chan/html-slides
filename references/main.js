@@ -47,6 +47,8 @@
     slides.forEach((s, i) => s.classList.toggle('active', i === cur));
     fragmentsOf(cur).forEach((f, i) => f.classList.toggle('visible', i < step));
     page.textContent = `${cur + 1} / ${slides.length}`;
+    // URL の #番号 に現在のスライドを残す (再読み込みしても同じスライドに戻る。履歴は増やさない)
+    try { history.replaceState(null, '', `#${cur + 1}`); } catch { /* 埋め込み表示などで使えない場合は何もしない */ }
   }
 
   // morph: data-morph が同じ値の要素どうしを View Transitions API で滑らかに繋ぐ
@@ -120,6 +122,17 @@
     if (cur > 0) go(cur - 1, fragmentsOf(cur - 1).length);
   }
 
+  // URL の #番号 (1 始まり) が指すスライド (0 始まり)。範囲外や番号でなければ null
+  function slideFromHash() {
+    const m = /^#(\d+)$/.exec(location.hash);
+    const i = m ? Number(m[1]) - 1 : -1;
+    return i >= 0 && i < slides.length ? i : null;
+  }
+  window.addEventListener('hashchange', () => {
+    const i = slideFromHash();
+    if (i !== null && i !== cur) go(i, 0);
+  });
+
   // --- 数字のロール (data-roll) ---
   // data-roll の要素の数字を 1 桁ずつ、0〜9 を 2 周分縦に並べた「窓」に差し替える (見た目と動きは CSS)。
   // 止まる位置は 2 周目の d 番目 (--to = 10 + d): どの桁も最低 1 周は回る。数字以外 (% , . 単位) はそのまま残す。
@@ -159,8 +172,9 @@
   });
 
   // --- キー操作 ---
-  const NEXT_KEYS = new Set([' ', 'Enter', 'ArrowRight', 'ArrowDown']);
-  const PREV_KEYS = new Set(['Backspace', 'ArrowLeft', 'ArrowUp']);
+  // PageDown / PageUp は、発表用リモコン (クリッカー) が送るキー
+  const NEXT_KEYS = new Set([' ', 'Enter', 'ArrowRight', 'ArrowDown', 'PageDown']);
+  const PREV_KEYS = new Set(['Backspace', 'ArrowLeft', 'ArrowUp', 'PageUp']);
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return; // ブラウザのショートカットは邪魔しない
@@ -170,6 +184,9 @@
     } else if (PREV_KEYS.has(e.key)) {
       e.preventDefault();
       prev();
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      go(e.key === 'Home' ? 0 : slides.length - 1, 0);
     }
   });
 
@@ -222,5 +239,6 @@
   window.addEventListener('resize', fit);
 
   fit();
+  cur = slideFromHash() ?? 0;
   apply();
 })();
